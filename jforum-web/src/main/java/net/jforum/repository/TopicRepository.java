@@ -198,12 +198,12 @@ public class TopicRepository implements Cacheable
 					m = new HashMap();
 				}
 				
-				Integer fId = new Integer(forumId);
+				Integer fId = Integer.valueOf(forumId);
 				
 				for (Iterator iter = topics.iterator(); iter.hasNext(); ) {
 					Topic t = (Topic)iter.next();
 					
-					m.put(new Integer(t.getId()), fId);
+					m.put(Integer.valueOf(t.getId()), fId);
 				}
 				
 				cache.add(FQN, RELATION, m);
@@ -268,7 +268,7 @@ public class TopicRepository implements Cacheable
 				m = new HashMap();
 			}
 			
-			m.put(new Integer(topic.getId()), new Integer(forumId));
+			m.put(Integer.valueOf(topic.getId()), Integer.valueOf(forumId));
 			
 			cache.add(FQN, RELATION, m);
 		}
@@ -315,7 +315,7 @@ public class TopicRepository implements Cacheable
 			Map m = (Map)cache.get(FQN, RELATION);
 			
 			if (m != null) {
-				Integer forumId = (Integer)m.get(new Integer(t.getId()));
+				Integer forumId = (Integer)m.get(Integer.valueOf(t.getId()));
 				
 				if (forumId != null) {
 					t.setForumId(forumId.intValue());

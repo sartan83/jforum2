@@ -87,7 +87,7 @@ public class GenericGroupSecurityDAO extends AutoKeys implements GroupSecurityDA
 			rs = p.executeQuery();
 			
 			while (rs.next()) {
-				l.add(new Integer(rs.getInt("role_id")));
+				l.add(Integer.valueOf(rs.getInt("role_id")));
 			}
 		}
 		catch (SQLException e) {

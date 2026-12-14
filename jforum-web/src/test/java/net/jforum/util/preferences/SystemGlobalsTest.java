@@ -42,6 +42,13 @@
  */
 package net.jforum.util.preferences;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
 import junit.framework.TestCase;
 import net.jforum.TestCaseUtils;
 
@@ -52,15 +59,55 @@ import net.jforum.TestCaseUtils;
 public class SystemGlobalsTest extends TestCase
 {
 	private static final String USER_DEFAULTS = "userDefaultsTest.properties";
-	private static final String GLOBALS = "/WEB-INF/tests/config/SystemGlobalsTest.properties";
+	private static final String GLOBALS = "SystemGlobalsTest.properties";
+	private File tempDir;
 	
 	/** 
 	 * @see junit.framework.TestCase#setUp()
 	 */
 	public void setUp() throws Exception
 	{
-		SystemGlobals.initGlobals(TestCaseUtils.getRootDir(), 
-						TestCaseUtils.getRootDir() + GLOBALS);
+		this.tempDir = Files.createTempDirectory("jforum-sysglobals-test").toFile();
+
+		File globalsFile = new File(this.tempDir, GLOBALS);
+		writeFile(globalsFile,
+			"resource.dir = ${application.path}/WEB-INF\n"
+			+ "config.dir = ${resource.dir}/config\n"
+			+ "installation.config = ${config.dir}/jforum-custom.conf\n"
+			+ "some.key = some value\n"
+			+ "int.key = 123\n"
+			+ "bool.key = true\n"
+			+ "bool.key.2 = false\n"
+			+ "string.key = some string\n");
+
+		File userDefaultsFile = new File(this.tempDir, USER_DEFAULTS);
+		writeFile(userDefaultsFile,
+			"user.key.1 = user value 1\n"
+			+ "user.key.2 = user value 2\n"
+			+ "some.key = some user value\n");
+
+		SystemGlobals.initGlobals(TestCaseUtils.getRootDir(), globalsFile.getAbsolutePath());
+	}
+
+	protected void tearDown() throws Exception
+	{
+		if (this.tempDir != null) {
+			File[] files = this.tempDir.listFiles();
+			if (files != null) {
+				for (File f : files) {
+					f.delete();
+				}
+			}
+			this.tempDir.delete();
+		}
+		TestCaseUtils.loadEnvironment();
+	}
+
+	private static void writeFile(File file, String content) throws Exception
+	{
+		try (Writer w = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.ISO_8859_1)) {
+			w.write(content);
+		}
 	}
 	
 	public void testLoad()
@@ -82,8 +129,7 @@ public class SystemGlobalsTest extends TestCase
 	
 	public void testUserDefaults() throws Exception
 	{
-		SystemGlobals.loadAdditionalDefaults(TestCaseUtils.getRootDir()
-						+ "/WEB-INF/tests/config/" + USER_DEFAULTS);
+		SystemGlobals.loadAdditionalDefaults(new File(this.tempDir, USER_DEFAULTS).getAbsolutePath());
 		assertEquals("user value 1", SystemGlobals.getValue("user.key.1"));
 		assertEquals("user value 2", SystemGlobals.getValue("user.key.2"));
 		assertEquals("some user value", SystemGlobals.getValue("some.key"));

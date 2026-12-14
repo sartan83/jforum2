@@ -74,7 +74,7 @@ public abstract class SearchOperation
 		for (Iterator iter = results.iterator(); iter.hasNext(); ) {
 			Object currentObject = iter.next();
 			
-			Integer forumId = new Integer(this.extractForumId(currentObject));
+			Integer forumId = Integer.valueOf(this.extractForumId(currentObject));
 			ForumFilterResult status = (ForumFilterResult)forums.get(forumId);
 			
 			if (status == null) {

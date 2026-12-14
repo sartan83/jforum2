@@ -203,7 +203,7 @@ public class GenericGroupDAO implements net.jforum.dao.GroupDAO
 
 			rs = p.executeQuery();
 			while (rs.next()) {
-				l.add(new Integer(rs.getInt("user_id")));
+				l.add(Integer.valueOf(rs.getInt("user_id")));
 			}
 
 			return l;

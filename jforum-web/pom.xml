@@ -184,16 +184,6 @@
                         <include>**/*Test.java</include>
                         <include>**/*TestCase.java</include>
                     </includes>
-                    <!-- Legacy 2007 tests requiring MySQL or missing fixtures; Track 2 will modernize & re-enable -->
-                    <excludes>
-                        <exclude>**/OnlineUsersTest.java</exclude>
-                        <exclude>**/POPListenerTestCase.java</exclude>
-                        <exclude>**/RESTAuthenticationTestCase.java</exclude>
-                        <exclude>**/LuceneSearchTestCase.java</exclude>
-                        <exclude>**/SummaryTest.java</exclude>
-                        <exclude>**/I18nTest.java</exclude>
-                        <exclude>**/SystemGlobalsTest.java</exclude>
-                    </excludes>
                 </configuration>
             </plugin>
         </plugins>

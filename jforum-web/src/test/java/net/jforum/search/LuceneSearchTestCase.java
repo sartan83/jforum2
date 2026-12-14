@@ -223,7 +223,16 @@ public class LuceneSearchTestCase extends TestCase
 	protected void setUp() throws Exception
 	{
 		if (!logInitialized) {
-			DOMConfigurator.configure(this.getClass().getResource("/log4j.xml"));
+			java.net.URL log4jUrl = this.getClass().getResource("/log4j.xml");
+			if (log4jUrl != null) {
+				DOMConfigurator.configure(log4jUrl);
+			}
+			else {
+				java.io.File f = new java.io.File(net.jforum.TestCaseUtils.getRootDir() + "/WEB-INF/log4j.xml");
+				if (f.exists()) {
+					DOMConfigurator.configure(f.getAbsolutePath());
+				}
+			}
 			logInitialized = true;
 		}
 		

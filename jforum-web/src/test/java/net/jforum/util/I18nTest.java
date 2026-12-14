@@ -42,10 +42,27 @@
  */
 package net.jforum.util;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
 import junit.framework.TestCase;
+import net.jforum.JForumExecutionContext;
 import net.jforum.SessionFacade;
 import net.jforum.TestCaseUtils;
+import net.jforum.cache.DefaultCacheEngine;
+import net.jforum.context.ForumContext;
+import net.jforum.context.JForumContext;
+import net.jforum.context.RequestContext;
+import net.jforum.context.ResponseContext;
+import net.jforum.context.web.WebRequestContext;
+import net.jforum.context.web.WebResponseContext;
 import net.jforum.entities.UserSession;
+import net.jforum.http.FakeHttpRequest;
+import net.jforum.http.FakeHttpResponse;
 import net.jforum.util.preferences.ConfigKeys;
 import net.jforum.util.preferences.SystemGlobals;
 
@@ -55,22 +72,69 @@ import net.jforum.util.preferences.SystemGlobals;
  */
 public class I18nTest extends TestCase
 {
-	private static boolean loaded = false;
 	private static final String SESSION_ID = "1";
 	private UserSession us;
+	private File tempResourceDir;
 	
 	/**
 	 * @see TestCase#setUp()
 	 */
 	protected void setUp() throws Exception
 	{
-		if (!loaded) {
-			TestCaseUtils.loadEnvironment();
-			SystemGlobals.setValue(ConfigKeys.RESOURCE_DIR, 
-							SystemGlobals.getApplicationResourceDir() + "/tests");
-			loaded = true;
-		}
-		
+		TestCaseUtils.loadEnvironment();
+
+		DefaultCacheEngine cacheEngine = new DefaultCacheEngine();
+		cacheEngine.init();
+		new SessionFacade().setCacheEngine(cacheEngine);
+
+		RequestContext requestContext = new WebRequestContext(new FakeHttpRequest() {
+			public String getRequestURI() {
+				return "/jforum.page";
+			}
+		});
+		ResponseContext responseContext = new WebResponseContext(new FakeHttpResponse());
+		ForumContext forumContext = new JForumContext(
+			requestContext.getContextPath(),
+			SystemGlobals.getValue(ConfigKeys.SERVLET_EXTENSION),
+			requestContext,
+			responseContext,
+			false
+		);
+		JForumExecutionContext ex = JForumExecutionContext.get();
+		ex.setForumContext(forumContext);
+		JForumExecutionContext.set(ex);
+
+		this.tempResourceDir = Files.createTempDirectory("jforum-i18n-test").toFile();
+		String localesRelDir = SystemGlobals.getValue(ConfigKeys.LOCALES_DIR);
+		File localesDir = new File(this.tempResourceDir, localesRelDir);
+		localesDir.mkdirs();
+
+		String localesNames = SystemGlobals.getValue(ConfigKeys.LOCALES_NAMES);
+		writeFile(new File(localesDir, localesNames),
+			"default = default.properties\n"
+			+ "cheese = cheese.properties\n"
+			+ "orange = orange.properties\n");
+
+		writeFile(new File(localesDir, "default.properties"),
+			"defaultKey1 = default value 1\n"
+			+ "defaultKey2 = default value 2\n"
+			+ "defaultKey3 = default value 3\n"
+			+ "defaultKey4 = default value 4\n"
+			+ "defaultKey5 = default value 5\n");
+
+		writeFile(new File(localesDir, "cheese.properties"),
+			"defaultKey1 = default cheese 1\n"
+			+ "defaultKey2 = default cheese 2\n"
+			+ "defaultKey3 = default cheese 3\n"
+			+ "defaultKey4 = default cheese 4\n");
+
+		writeFile(new File(localesDir, "orange.properties"),
+			"defaultKey1 = default orange 1\n"
+			+ "defaultKey2 = default orange 2\n"
+			+ "defaultKey3 = default orange 3\n"
+			+ "orange = orange is not cheese\n");
+
+		SystemGlobals.setValue(ConfigKeys.RESOURCE_DIR, this.tempResourceDir.getAbsolutePath());
 		SystemGlobals.setValue(ConfigKeys.I18N_DEFAULT_ADMIN, "default");
 		SystemGlobals.setValue(ConfigKeys.I18N_DEFAULT, "default");
 		
@@ -80,6 +144,38 @@ public class I18nTest extends TestCase
 		
 		I18n.reset();
 		I18n.load();
+	}
+
+	protected void tearDown() throws Exception
+	{
+		JForumExecutionContext.finish();
+		deleteRecursively(this.tempResourceDir);
+		TestCaseUtils.loadEnvironment();
+		I18n.reset();
+		I18n.load();
+	}
+
+	private static void writeFile(File file, String content) throws Exception
+	{
+		try (Writer w = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.ISO_8859_1)) {
+			w.write(content);
+		}
+	}
+
+	private static void deleteRecursively(File f)
+	{
+		if (f == null || !f.exists()) {
+			return;
+		}
+		if (f.isDirectory()) {
+			File[] children = f.listFiles();
+			if (children != null) {
+				for (File c : children) {
+					deleteRecursively(c);
+				}
+			}
+		}
+		f.delete();
 	}
 	
 	public void testLoad() throws Exception
@@ -104,6 +200,7 @@ public class I18nTest extends TestCase
 	
 	public void testCheeseKeys()
 	{
+		I18n.load("cheese");
 		this.us.setLang("cheese");
 		assertEquals("default cheese 1", I18n.getMessage("defaultKey1", this.us));
 		assertEquals("default cheese 2", I18n.getMessage("defaultKey2", this.us));
@@ -120,6 +217,7 @@ public class I18nTest extends TestCase
 	
 	public void testOrangeKeys()
 	{
+		I18n.load("orange");
 		this.us.setLang("orange");
 		assertEquals("default orange 1", I18n.getMessage("defaultKey1", this.us));
 		assertEquals("default orange 2", I18n.getMessage("defaultKey2", this.us));
@@ -131,6 +229,8 @@ public class I18nTest extends TestCase
 	
 	public void testGetMessageWithLocale()
 	{
+		I18n.load("cheese");
+		I18n.load("orange");
 		assertEquals("default value 1", I18n.getMessage("default", "defaultKey1"));
 		assertEquals("default cheese 1", I18n.getMessage("cheese", "defaultKey1"));
 		assertEquals("default orange 1", I18n.getMessage("orange", "defaultKey1"));

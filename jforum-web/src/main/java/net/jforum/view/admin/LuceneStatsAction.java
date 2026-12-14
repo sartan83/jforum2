@@ -100,9 +100,9 @@ public class LuceneStatsAction extends AdminCommand
 				this.context.put("isLocked", IndexReader.isLocked(indexDir.getAbsolutePath()));
 				this.context.put("lastModified", new Date(IndexReader.lastModified(indexDir)));
 				this.context.put("indexLocation", indexDir.getAbsolutePath());
-				this.context.put("totalMessages", new Integer(ForumRepository.getTotalMessages()));
-				this.context.put("indexVersion", new Long(reader.getVersion()));
-				this.context.put("numberOfDocs", new Integer(reader.numDocs()));
+				this.context.put("totalMessages", Integer.valueOf(ForumRepository.getTotalMessages()));
+				this.context.put("indexVersion", Long.valueOf(reader.getVersion()));
+				this.context.put("numberOfDocs", Integer.valueOf(reader.numDocs()));
 			}
 		}
 		catch (IOException e) {

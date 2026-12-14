@@ -89,7 +89,7 @@ public class BanlistRepository implements Cacheable
 	public static void add(Banlist b)
 	{
 		Map m = banlist();
-		m.put(new Integer(b.getId()), b);
+		m.put(Integer.valueOf(b.getId()), b);
 		
 		cache.add(FQN, BANLIST, m);
 	}
@@ -98,7 +98,7 @@ public class BanlistRepository implements Cacheable
 	{
 		Map m = banlist();
 		
-		Integer key = new Integer(banlistId);
+		Integer key = Integer.valueOf(banlistId);
 		
 		if (m.containsKey(key)) {
 			m.remove(key);

@@ -133,7 +133,7 @@ public class ForumRepository implements Cacheable
 			Integer i = (Integer)cache.get(FQN, TOTAL_MESSAGES);
 			
 			if (i == null) {
-				cache.add(FQN, TOTAL_MESSAGES, new Integer(0));
+				cache.add(FQN, TOTAL_MESSAGES, Integer.valueOf(0));
 			}
 			
 			cache.add(FQN, LOADED, "1");
@@ -630,10 +630,10 @@ public class ForumRepository implements Cacheable
 		Integer i = (Integer)cache.get(FQN, TOTAL_USERS);
 		
 		if (i == null) {
-			i = new Integer(0);
+			i = Integer.valueOf(0);
 		}
 		
-		cache.add(FQN,TOTAL_USERS, new Integer(i.intValue() + 1));
+		cache.add(FQN,TOTAL_USERS, Integer.valueOf(i.intValue() + 1));
 	}
 	
 	/**
@@ -663,7 +663,7 @@ public class ForumRepository implements Cacheable
 		
 		if (fromDb || total == 0) {
 			total = DataAccessDriver.getInstance().newForumDAO().getTotalMessages();
-			cache.add(FQN, TOTAL_MESSAGES, new Integer(total));
+			cache.add(FQN, TOTAL_MESSAGES, Integer.valueOf(total));
 		}
 		
 		return total;
@@ -672,7 +672,7 @@ public class ForumRepository implements Cacheable
 	public static synchronized void incrementTotalMessages()
 	{
 		int total = ((Integer)cache.get(FQN, TOTAL_MESSAGES)).intValue();
-		cache.add(FQN, TOTAL_MESSAGES, new Integer(total + 1));
+		cache.add(FQN, TOTAL_MESSAGES, Integer.valueOf(total + 1));
 	}
 	
 	/**
@@ -786,7 +786,7 @@ public class ForumRepository implements Cacheable
 	{
 		UserDAO udao = DataAccessDriver.getInstance().newUserDAO();
 		cache.add(FQN, LAST_USER, udao.getLastUserInfo());
-		cache.add(FQN, TOTAL_USERS, new Integer(udao.getTotalUsers()));
+		cache.add(FQN, TOTAL_USERS, Integer.valueOf(udao.getTotalUsers()));
 	}
 
 	/**

@@ -116,7 +116,7 @@ public class GenericModerationDAO implements ModerationDAO
 					lastId = id;
 
 					if (info != null) {
-						m.put(new Integer(info.getTopicId()), info);
+						m.put(Integer.valueOf(info.getTopicId()), info);
 					}
 
 					info = new TopicModerationInfo();
@@ -131,7 +131,7 @@ public class GenericModerationDAO implements ModerationDAO
 			}
 
 			if (info != null) {
-				m.put(new Integer(info.getTopicId()), info);
+				m.put(Integer.valueOf(info.getTopicId()), info);
 			}
 			
 			return m;

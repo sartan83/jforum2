@@ -166,7 +166,7 @@ public class Category  implements Serializable
 	 * @param forum Forum
 	 */
 	public void addForum(Forum forum) {
-		this.forumsIdMap.put(new Integer(forum.getId()), forum);
+		this.forumsIdMap.put(Integer.valueOf(forum.getId()), forum);
 		this.forums.add(forum);
 	}
 	
@@ -193,7 +193,7 @@ public class Category  implements Serializable
 		tmpSet.addAll(this.forums);
 		tmpSet.remove(currentForum);
 		tmpSet.add(forum);
-		this.forumsIdMap.put(new Integer(forum.getId()), forum);
+		this.forumsIdMap.put(Integer.valueOf(forum.getId()), forum);
 		
 		this.forums = tmpSet;
 	}
@@ -221,7 +221,7 @@ public class Category  implements Serializable
 		}
 		
 		tmpSet.add(forum);
-		this.forumsIdMap.put(new Integer(forum.getId()), forum);
+		this.forumsIdMap.put(Integer.valueOf(forum.getId()), forum);
 		
 		// Remove the forum in the position occupied
 		// by the changed forum before its modification,
@@ -232,7 +232,7 @@ public class Category  implements Serializable
 			currentAtOrder.setOrder(current.getOrder());
 			tmpSet.add(currentAtOrder);
 
-			this.forumsIdMap.put(new Integer(currentAtOrder.getId()), currentAtOrder);
+			this.forumsIdMap.put(Integer.valueOf(currentAtOrder.getId()), currentAtOrder);
 		}
 		
 		this.forums = tmpSet;
@@ -256,7 +256,7 @@ public class Category  implements Serializable
 	 */
 	public void removeForum(int forumId) {
 		this.forums.remove(this.getForum(forumId));
-		this.forumsIdMap.remove(new Integer(forumId));
+		this.forumsIdMap.remove(Integer.valueOf(forumId));
 	}
 
 	/**
@@ -272,7 +272,7 @@ public class Category  implements Serializable
 	{
 		PermissionControl pc = SecurityRepository.get(userId);
 		if (pc.canAccess(SecurityConstants.PERM_FORUM, Integer.toString(forumId))) {
-			return (Forum)this.forumsIdMap.get(new Integer(forumId));
+			return (Forum)this.forumsIdMap.get(Integer.valueOf(forumId));
 		}
 		
 		return null;

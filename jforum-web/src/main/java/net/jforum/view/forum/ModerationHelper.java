@@ -187,8 +187,8 @@ public class ModerationHelper
 				
 				this.saveModerationLog(log);
 				
-				if (!forumsList.contains(new Integer(t.getForumId()))) {
-					forumsList.add(new Integer(t.getForumId()));
+				if (!forumsList.contains(Integer.valueOf(t.getForumId()))) {
+					forumsList.add(Integer.valueOf(t.getForumId()));
 				}
 				
 				topicsToDelete.add(t);

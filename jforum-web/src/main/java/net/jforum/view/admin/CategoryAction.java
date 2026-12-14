@@ -129,7 +129,7 @@ public class CategoryAction extends AdminCommand
 					ForumRepository.removeCategory(c);
 				}
 				else {
-					errors.add(I18n.getMessage(I18n.CANNOT_DELETE_CATEGORY, new Object[] { new Integer(ids[i]) }));
+					errors.add(I18n.getMessage(I18n.CANNOT_DELETE_CATEGORY, new Object[] { Integer.valueOf(ids[i]) }));
 				}
 			}
 		}
