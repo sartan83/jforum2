@@ -17,4 +17,4 @@ jobs:
           distribution: "temurin"
           cache: "maven"
       - name: Build and test
-        run: mvn -B test
+        run: mvn -B -s .mvn/ci-settings.xml test
