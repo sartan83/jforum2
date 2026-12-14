@@ -1,0 +1,224 @@
+<#include "header.htm"/>
+
+<style type="text/css">
+.geo-grid { width: 100%; border-collapse: separate; border-spacing: 10px; }
+.geo-card { background: #ffffff; border: 1px solid #b5c6d6; border-radius: 4px; padding: 12px; vertical-align: top; }
+.geo-card h3 { margin: 0 0 8px 0; font-size: 14px; color: #004477; border-bottom: 1px solid #d7e2ec; padding-bottom: 4px; }
+.geo-form label { display: inline-block; font-size: 11px; font-weight: bold; color: #334; margin: 4px 6px 2px 0; }
+.geo-form input[type="text"], .geo-form textarea { font-family: monospace; font-size: 12px; padding: 4px 6px; border: 1px solid #9ab; border-radius: 3px; }
+.geo-btn { background: #005b96; color: #fff; border: 0; border-radius: 3px; padding: 5px 12px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+.geo-btn:hover { background: #004477; }
+.geo-result { margin-top: 10px; padding: 8px 10px; background: #f2f8fd; border: 1px solid #b7d5f0; border-radius: 3px; font-size: 12px; }
+.geo-error { margin-top: 8px; padding: 8px 10px; background: #fff0f0; border: 1px solid #e0a0a0; color: #900; border-radius: 3px; font-size: 12px; }
+.geo-success { margin-top: 8px; padding: 8px 10px; background: #eefaf0; border: 1px solid #8fd19e; color: #1b5e20; border-radius: 3px; font-size: 12px; }
+.geo-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.geo-table th, .geo-table td { border: 1px solid #d0dce7; padding: 5px 7px; text-align: left; }
+.geo-table th { background: #eef4fa; color: #004477; }
+.geo-legend { font-size: 11px; color: #456; margin-top: 6px; }
+.geo-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+</style>
+
+<table cellspacing="2" cellpadding="2" width="100%" align="center" border="0">
+	<tr>
+		<td align="left">
+			<span class="nav">
+				<a class="nav" href="${JForumContext.encodeURL("/forums/list")}">${I18n.getMessage("ForumListing.forumIndex")}</a>
+				&raquo;
+				<a class="nav" href="${JForumContext.encodeURL("/geo/list")}">Geospatial Hub (WorldWindJava)</a>
+			</span>
+		</td>
+		<td align="right">
+			<span class="gensmall">
+				<a href="${JForumContext.encodeURL("/geo/pinsJson")}">Pins JSON API</a>
+			</span>
+		</td>
+	</tr>
+</table>
+
+<table class="forumline" cellspacing="1" cellpadding="6" width="100%" border="0">
+	<tr>
+		<th class="thHead" height="25">WorldWindJava Geospatial Map &amp; Forum Pins (${pinCount})</th>
+	</tr>
+	<tr>
+		<td class="row1" align="center">
+			<div id="geo-svg-map">${svgMap}</div>
+			<div class="geo-legend">
+				<span class="geo-dot" style="background:#cf222e;"></span>Forum Pin &nbsp;&nbsp;
+				<span class="geo-dot" style="background:#1f6feb;"></span>Route Endpoints &nbsp;&nbsp;
+				<span class="geo-dot" style="background:#2da44e;"></span>Route Midpoint &nbsp;&nbsp;
+				<span class="geo-dot" style="background:#8250df;"></span>Converted Point &nbsp;&nbsp;
+				<span class="geo-dot" style="background:#d35400;"></span>Parsed Track
+			</div>
+		</td>
+	</tr>
+</table>
+
+<table class="geo-grid" width="100%">
+	<tr>
+		<!-- 1. Coordinate Converter -->
+		<td class="geo-card" width="50%">
+			<h3>1. Coordinate Converter (WGS84 &rarr; UTM / MGRS / DMS / EGM2008)</h3>
+			<form class="geo-form" method="post" action="${JForumContext.encodeURL("/geo/convert")}">
+				<input type="hidden" name="module" value="geo"/>
+				<input type="hidden" name="action" value="convert"/>
+				<div>
+					<label for="convertLat">Latitude:</label>
+					<input id="convertLat" type="text" name="lat" size="14" value="${convertLat?html}"/>
+					<label for="convertLon">Longitude:</label>
+					<input id="convertLon" type="text" name="lon" size="14" value="${convertLon?html}"/>
+				</div>
+				<button type="submit" class="geo-btn">Convert Coordinates</button>
+			</form>
+			<#if convertError?exists>
+				<div class="geo-error">${convertError?html}</div>
+			</#if>
+			<#if coordResult?exists>
+				<div class="geo-result" id="coord-result">
+					<table class="geo-table">
+						<tr><th>Decimal Degrees</th><td>${coordResult.latitude}, ${coordResult.longitude}</td></tr>
+						<tr><th>UTM</th><td>${coordResult.utm?html}</td></tr>
+						<tr><th>MGRS</th><td>${coordResult.mgrs?html}</td></tr>
+						<tr><th>DMS Latitude</th><td>${coordResult.dmsLatitude?html}</td></tr>
+						<tr><th>DMS Longitude</th><td>${coordResult.dmsLongitude?html}</td></tr>
+						<tr><th>EGM2008 Geoid Offset</th><td>${coordResult.geoidOffset?html}</td></tr>
+					</table>
+				</div>
+			</#if>
+		</td>
+
+		<!-- 2. Great-Circle & Rhumb Distance Calculator -->
+		<td class="geo-card" width="50%">
+			<h3>2. Great-Circle &amp; Rhumb Distance / Bearing / Midpoint</h3>
+			<form class="geo-form" method="post" action="${JForumContext.encodeURL("/geo/calculate")}">
+				<input type="hidden" name="module" value="geo"/>
+				<input type="hidden" name="action" value="calculate"/>
+				<div>
+					<label for="fromLat">From Lat:</label>
+					<input id="fromLat" type="text" name="fromLat" size="11" value="${fromLat?html}"/>
+					<label for="fromLon">From Lon:</label>
+					<input id="fromLon" type="text" name="fromLon" size="11" value="${fromLon?html}"/>
+				</div>
+				<div>
+					<label for="toLat">To Lat:</label>
+					<input id="toLat" type="text" name="toLat" size="11" value="${toLat?html}"/>
+					<label for="toLon">To Lon:</label>
+					<input id="toLon" type="text" name="toLon" size="11" value="${toLon?html}"/>
+				</div>
+				<button type="submit" class="geo-btn">Calculate Distance</button>
+			</form>
+			<#if calcError?exists>
+				<div class="geo-error">${calcError?html}</div>
+			</#if>
+			<#if distanceResult?exists>
+				<div class="geo-result" id="distance-result">
+					<table class="geo-table">
+						<tr><th>Great-Circle Distance</th><td>${distanceResult.greatCircleKm} km (${distanceResult.greatCircleMiles} mi / ${distanceResult.greatCircleNm} nm / ${distanceResult.greatCircleMeters} m)</td></tr>
+						<tr><th>Rhumb-Line Distance</th><td>${distanceResult.rhumbKm} km (${distanceResult.rhumbMeters} m)</td></tr>
+						<tr><th>Initial Azimuth / Bearing</th><td>${distanceResult.initialAzimuthDegrees}&deg;</td></tr>
+						<tr><th>Midpoint</th><td>${distanceResult.midpointLatitude}, ${distanceResult.midpointLongitude}</td></tr>
+					</table>
+				</div>
+			</#if>
+		</td>
+	</tr>
+
+	<tr>
+		<!-- 3. GPX / GeoJSON / KML Track Inspector -->
+		<td class="geo-card" width="50%">
+			<h3>3. GPX / GeoJSON / KML Track Inspector</h3>
+			<form class="geo-form" method="post" enctype="multipart/form-data" action="${JForumContext.encodeURL("/geo/parseTrack")}">
+				<input type="hidden" name="module" value="geo"/>
+				<input type="hidden" name="action" value="parseTrack"/>
+				<div>
+					<label for="trackFilename">Track Filename:</label>
+					<input id="trackFilename" type="text" name="trackFilename" size="24" value="${trackFilename?html}"/>
+				</div>
+				<div style="margin-top:4px;">
+					<label for="trackFile">Upload File:</label>
+					<input id="trackFile" type="file" name="trackFile" accept=".gpx,.geojson,.json,.kml"/>
+				</div>
+				<div style="margin-top:4px;">
+					<label for="trackContent">Or Paste GPX / GeoJSON / KML:</label><br/>
+					<textarea id="trackContent" name="trackContent" rows="5" style="width:98%;">${trackContent?html}</textarea>
+				</div>
+				<button type="submit" class="geo-btn">Inspect &amp; Plot Track</button>
+			</form>
+			<#if trackError?exists>
+				<div class="geo-error">${trackError?html}</div>
+			</#if>
+			<#if trackResult?exists>
+				<div class="geo-result" id="track-result">
+					<table class="geo-table">
+						<tr><th>Format</th><td>${trackResult.format?html}</td></tr>
+						<tr><th>Name</th><td>${trackResult.name?html}</td></tr>
+						<tr><th>Point Count</th><td>${trackResult.pointCount}</td></tr>
+						<tr><th>Total Distance</th><td>${trackResult.totalDistanceKm} km (${trackResult.totalDistanceMeters} m)</td></tr>
+						<tr><th>Bounding Box (Lat)</th><td>${trackResult.minLat} .. ${trackResult.maxLat}</td></tr>
+						<tr><th>Bounding Box (Lon)</th><td>${trackResult.minLon} .. ${trackResult.maxLon}</td></tr>
+					</table>
+				</div>
+			</#if>
+		</td>
+
+		<!-- 4. Add New Geotagged Forum Pin -->
+		<td class="geo-card" width="50%">
+			<h3>4. Add Geotagged Forum Pin</h3>
+			<form class="geo-form" method="post" action="${JForumContext.encodeURL("/geo/addPin")}">
+				<input type="hidden" name="module" value="geo"/>
+				<input type="hidden" name="action" value="addPin"/>
+				<div>
+					<label for="pinTitle">Title:</label>
+					<input id="pinTitle" type="text" name="title" size="34" value="${pinTitle?html}"/>
+				</div>
+				<div>
+					<label for="pinDescription">Description:</label>
+					<input id="pinDescription" type="text" name="description" size="34" value="${pinDescription?html}"/>
+				</div>
+				<div>
+					<label for="pinLat">Latitude:</label>
+					<input id="pinLat" type="text" name="pinLat" size="12" value="${pinLat?html}"/>
+					<label for="pinLon">Longitude:</label>
+					<input id="pinLon" type="text" name="pinLon" size="12" value="${pinLon?html}"/>
+				</div>
+				<div>
+					<label for="pinTopicUrl">Topic URL (optional):</label>
+					<input id="pinTopicUrl" type="text" name="topicUrl" size="30" value="${pinTopicUrl?html}" placeholder="/posts/list/1.page"/>
+				</div>
+				<button type="submit" class="geo-btn">Add Pin</button>
+			</form>
+			<#if pinError?exists>
+				<div class="geo-error">${pinError?html}</div>
+			</#if>
+			<#if pinSuccess?exists>
+				<div class="geo-success">${pinSuccess?html}</div>
+			</#if>
+		</td>
+	</tr>
+</table>
+
+<table class="forumline" cellspacing="1" cellpadding="5" width="100%" border="0" style="margin-top:8px;">
+	<tr>
+		<th class="thCornerL">Title</th>
+		<th class="thTop">Description</th>
+		<th class="thTop">Latitude</th>
+		<th class="thTop">Longitude</th>
+		<th class="thCornerR">Topic</th>
+	</tr>
+	<#list pins as pin>
+		<tr>
+			<td class="row1"><b>${pin.title?html}</b></td>
+			<td class="row2">${pin.description?html}</td>
+			<td class="row1" style="font-family:monospace;">${pin.latitude}</td>
+			<td class="row2" style="font-family:monospace;">${pin.longitude}</td>
+			<td class="row1">
+				<#if pin.topicUrl != "">
+					<a href="${pin.topicUrl?html}">View Topic</a>
+				<#else>
+					-
+				</#if>
+			</td>
+		</tr>
+	</#list>
+</table>
+
+<#include "bottom.htm"/>
