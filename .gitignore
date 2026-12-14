@@ -1,5 +1,10 @@
 *.class
+/target/
+*/target/
 upload/
 tmp/
 .tomcatplugin
-WEB-INF/jforumLuceneIndex/*
+jforum-web/src/main/webapp/WEB-INF/jforumLuceneIndex/*
+jforum-web/src/main/webapp/WEB-INF/config/jforum-custom.conf
+.idea/
+*.iml
