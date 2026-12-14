@@ -436,6 +436,7 @@ public class UserSession implements Serializable
 	 * Checks if it's a bot
 	 * @return <code>true</code> if this user session is from any robot
 	 */
+	@Deprecated
 	public boolean isBot()
 	{
 //        return Boolean.TRUE.equals(JForumExecutionContext.getRequest().getAttribute(ConfigKeys.IS_BOT));

@@ -85,10 +85,10 @@ public class ForumAction extends Command
 		this.setTemplateName(TemplateKeys.FORUMS_LIST);
 
 		this.context.put("allCategories", ForumCommon.getAllCategoriesAndForums(true));
-		this.context.put("topicsPerPage", new Integer(SystemGlobals.getIntValue(ConfigKeys.TOPICS_PER_PAGE)));
+		this.context.put("topicsPerPage", Integer.valueOf(SystemGlobals.getIntValue(ConfigKeys.TOPICS_PER_PAGE)));
 		this.context.put("rssEnabled", SystemGlobals.getBoolValue(ConfigKeys.RSS_ENABLED));
 
-		this.context.put("totalMessages", new Integer(ForumRepository.getTotalMessages()));
+		this.context.put("totalMessages", Integer.valueOf(ForumRepository.getTotalMessages()));
 		this.context.put("totalRegisteredUsers", ForumRepository .totalUsers());
 		this.context.put("lastUser", ForumRepository.lastRegisteredUser());
 
@@ -100,7 +100,7 @@ public class ForumAction extends Command
 		this.context.put("forumRepository", new ForumRepository());
 
 		// Online Users
-		this.context.put("totalOnlineUsers", new Integer(SessionFacade.size()));
+		this.context.put("totalOnlineUsers", Integer.valueOf(SessionFacade.size()));
 		int aid = SystemGlobals.getIntValue(ConfigKeys.ANONYMOUS_USER_ID);
 
 		List onlineUsersList = SessionFacade.getLoggedSessions();
@@ -133,9 +133,9 @@ public class ForumAction extends Command
 		int totalOnlineUsers = registeredSize + anonymousSize;
 
 		this.context.put("userSessions", onlineUsersList);
-		this.context.put("totalOnlineUsers", new Integer(totalOnlineUsers));
-		this.context.put("totalRegisteredOnlineUsers", new Integer(registeredSize));
-		this.context.put("totalAnonymousUsers", new Integer(anonymousSize));
+		this.context.put("totalOnlineUsers", Integer.valueOf(totalOnlineUsers));
+		this.context.put("totalRegisteredOnlineUsers", Integer.valueOf(registeredSize));
+		this.context.put("totalAnonymousUsers", Integer.valueOf(anonymousSize));
 
 		// Most users ever online
 		MostUsersEverOnline mostUsersEverOnline = ForumRepository.getMostUsersEverOnline();
@@ -220,7 +220,7 @@ public class ForumAction extends Command
 		int totalTopics = forum.getTotalTopics();
 
 		ViewCommon.contextToPagination(start, totalTopics, topicsPerPage);
-		this.context.put("postsPerPage", new Integer(postsPerPage));
+		this.context.put("postsPerPage", Integer.valueOf(postsPerPage));
 
 		TopicsCommon.topicListingBase();
 		this.context.put("moderator", isLogged && isModerator);
@@ -259,7 +259,7 @@ public class ForumAction extends Command
 				tracking = new HashMap();
 			}
 			
-			tracking.put(new Integer(forumId), new Long(System.currentTimeMillis()));
+			tracking.put(Integer.valueOf(forumId), Long.valueOf(System.currentTimeMillis()));
 			SessionFacade.setAttribute(ConfigKeys.TOPICS_READ_TIME_BY_FORUM, tracking);
 		}
 

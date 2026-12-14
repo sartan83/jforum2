@@ -117,7 +117,7 @@ public class UserAction extends AdminCommand
 		this.context.put("groups", new TreeGroup().getNodes());
 		this.setTemplateName(TemplateKeys.USER_ADMIN_COMMON);
 		this.context.put("searchAction", "list");
-		this.context.put("searchId", new Integer(-1));
+		this.context.put("searchId", Integer.valueOf(-1));
 	}
 	
 	public void groupSearch()
@@ -136,12 +136,12 @@ public class UserAction extends AdminCommand
 		this.commonData();
 		
 		List l = new ArrayList();
-		l.add(new Integer(groupId));
+		l.add(Integer.valueOf(groupId));
 		
 		this.context.put("selectedList", l);
 		this.context.put("searchAction", "groupSearch");
 		this.context.put("users", um.selectAllByGroup(groupId, start, usersPerPage));
-		this.context.put("searchId", new Integer(groupId));
+		this.context.put("searchId", Integer.valueOf(groupId));
 	}
 	
 	public void search()
@@ -157,7 +157,7 @@ public class UserAction extends AdminCommand
 			
 			this.context.put("users", users);
 			this.context.put("search", search);
-			this.context.put("start", new Integer(1));
+			this.context.put("start", Integer.valueOf(1));
 		}
 		else if (!"0".equals(group)) {
 			this.groupSearch();
@@ -228,13 +228,13 @@ public class UserAction extends AdminCommand
 		
 		List selectedList = new ArrayList();
 		for (Iterator iter = u.getGroupsList().iterator(); iter.hasNext(); ) {
-			selectedList.add(new Integer(((Group)iter.next()).getId()));
+			selectedList.add(Integer.valueOf(((Group)iter.next()).getId()));
 		}
 		
 		this.context.put("selectedList", selectedList);
 		this.context.put("groups", new TreeGroup().getNodes());
 		this.context.put("user", u);
-		this.context.put("userId", new Integer(userId));
+		this.context.put("userId", Integer.valueOf(userId));
 		this.setTemplateName(TemplateKeys.USER_ADMIN_GROUPS);
 		this.context.put("groupFor", I18n.getMessage("User.GroupsFor", new String[] { u.getUsername() }));
 	}

@@ -103,7 +103,7 @@ public class GenericTopicDAO extends AutoKeys implements TopicDAO
 			
 			while (rs.next()) {
 				if (counter >= args.startFrom() && counter < args.startFrom() + args.fetchCount()) {
-					l.add(new Integer(rs.getInt(1)));
+					l.add(Integer.valueOf(rs.getInt(1)));
 				}
 				
 				counter++;
@@ -933,7 +933,7 @@ public class GenericTopicDAO extends AutoKeys implements TopicDAO
 				rs = p.executeQuery();
 
 				while (rs.next()) {
-					users.put(new Integer(rs.getInt("user_id")), rs.getString("username"));
+					users.put(Integer.valueOf(rs.getInt("user_id")), rs.getString("username"));
 				}
 
 				rs.close();
@@ -943,8 +943,8 @@ public class GenericTopicDAO extends AutoKeys implements TopicDAO
 
 				for (Iterator iter = l.iterator(); iter.hasNext();) {
 					Topic t = (Topic) iter.next();
-					t.getPostedBy().setUsername((String) users.get(new Integer(t.getPostedBy().getId())));
-					t.getLastPostBy().setUsername((String) users.get(new Integer(t.getLastPostBy().getId())));
+					t.getPostedBy().setUsername((String) users.get(Integer.valueOf(t.getPostedBy().getId())));
+					t.getLastPostBy().setUsername((String) users.get(Integer.valueOf(t.getLastPostBy().getId())));
 				}
 			}
 
@@ -1117,7 +1117,7 @@ public class GenericTopicDAO extends AutoKeys implements TopicDAO
 			rs = p.executeQuery();
 			while (rs.next()) {
 				Map m = new HashMap();
-				m.put("id", new Integer(rs.getInt("topic_id")));
+				m.put("id", Integer.valueOf(rs.getInt("topic_id")));
 				m.put("title", rs.getString("topic_title"));
 
 				l.add(m);
@@ -1190,7 +1190,7 @@ public class GenericTopicDAO extends AutoKeys implements TopicDAO
 				u.setAim(rs.getString("user_aim"));
 				u.setSignature(rs.getString("user_sig"));
 
-				m.put(new Integer(u.getId()), u);
+				m.put(Integer.valueOf(u.getId()), u);
 			}
 			
 			return m;

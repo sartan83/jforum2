@@ -115,7 +115,7 @@ public class C3P0PooledConnection extends DBConnection
 						method.invoke(this.ds, new Object[] { value });
 					}
 					else if (paramTypes[0] == int.class) {
-						method.invoke(this.ds, new Object[] { new Integer(value) });
+						method.invoke(this.ds, new Object[] { Integer.valueOf(value) });
 					}
 					else if (paramTypes[0] == boolean.class) {
 						method.invoke(this.ds, new Object[] { Boolean.valueOf(value) });

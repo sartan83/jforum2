@@ -86,7 +86,7 @@ public class ForumCommon
 			return;
 		}
 
-		Integer topicId = new Integer(lpi.getTopicId());
+		Integer topicId = Integer.valueOf(lpi.getTopicId());
 		
 		if (tracking != null && tracking.containsKey(topicId)) {
 			long readTime = ((Long)tracking.get(topicId)).longValue();

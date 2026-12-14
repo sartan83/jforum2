@@ -343,7 +343,7 @@ public class UserAction extends Command
 	public void activateAccount()
 	{
 		String hash = this.request.getParameter("hash");
-		int userId = (new Integer(this.request.getParameter("user_id"))).intValue();
+		int userId = (Integer.valueOf(this.request.getParameter("user_id"))).intValue();
 
 		UserDAO um = DataAccessDriver.getInstance().newUserDAO();
 		User u = um.selectById(userId);
@@ -609,9 +609,9 @@ public class UserAction extends Command
 			}
 
 			this.context.put("pageTitle", I18n.getMessage("UserProfile.allAbout")+" "+u.getUsername());
-			this.context.put("nbookmarks", new Integer(count));
-			this.context.put("ntopics", new Integer(da.newTopicDAO().countUserTopics(u.getId())));
-			this.context.put("nposts", new Integer(da.newPostDAO().countUserPosts(u.getId())));
+			this.context.put("nbookmarks", Integer.valueOf(count));
+			this.context.put("ntopics", Integer.valueOf(da.newTopicDAO().countUserTopics(u.getId())));
+			this.context.put("nposts", Integer.valueOf(da.newPostDAO().countUserPosts(u.getId())));
 		}
 	}
 	
@@ -792,6 +792,7 @@ public class UserAction extends Command
 	/**
 	 * @deprecated probably will be removed. Use KarmaAction to load Karma
 	 */
+	@Deprecated
 	public void searchKarma() 
 	{
 		int start = this.preparePagination(DataAccessDriver.getInstance().newUserDAO().getTotalUsers());

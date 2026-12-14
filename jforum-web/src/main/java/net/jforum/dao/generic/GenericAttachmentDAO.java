@@ -254,7 +254,7 @@ public class GenericAttachmentDAO extends AutoKeys implements net.jforum.dao.Att
 
 			rs = p.executeQuery();
 			while (rs.next()) {
-				m.put(new Integer(rs.getInt("group_id")), new Integer(rs.getInt("quota_limit_id")));
+				m.put(Integer.valueOf(rs.getInt("group_id")), Integer.valueOf(rs.getInt("quota_limit_id")));
 			}
 
 			return m;
@@ -530,7 +530,7 @@ public class GenericAttachmentDAO extends AutoKeys implements net.jforum.dao.Att
 
 	private AttachmentExtension selectExtension(int extensionId)
 	{
-		return this.searchExtension("extension_id", new Integer(extensionId));
+		return this.searchExtension("extension_id", Integer.valueOf(extensionId));
 	}
 
 	private AttachmentExtension searchExtension(String paramName, Object paramValue)

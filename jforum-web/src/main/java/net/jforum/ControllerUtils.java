@@ -106,7 +106,7 @@ public class ControllerUtils
 		context.put("bookmarksEnabled", SecurityRepository.canAccess(SecurityConstants.PERM_BOOKMARKS_ENABLED));
 		context.put("canAccessModerationLog", SecurityRepository.canAccess(SecurityConstants.PERM_MODERATION_LOG));
 		context.put("JForumContext", jforumContext);
-		context.put("timestamp", new Long(System.currentTimeMillis()));
+		context.put("timestamp", Long.valueOf(System.currentTimeMillis()));
 	}
 
 	/**

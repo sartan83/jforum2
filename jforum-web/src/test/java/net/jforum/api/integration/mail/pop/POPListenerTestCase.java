@@ -234,7 +234,7 @@ public class POPListenerTestCase extends TestCase
 			TopicDAO dao = DataAccessDriver.getInstance().newTopicDAO();
 			
 			Topic t = new Topic(topicId);
-			t.setForumId(2);
+			t.setForumId(1);
 			
 			dao.delete(t, false);
 			
@@ -272,9 +272,75 @@ public class POPListenerTestCase extends TestCase
 			SmiliesRepository.loadSmilies();
 			
 			SystemGlobals.setValue(ConfigKeys.SEARCH_INDEXING_ENABLED, "false");
+			seedPopTestData();
 			
 			started = true;
 		}
+	}
+
+	private void seedPopTestData() throws Exception
+	{
+		PreparedStatement p = null;
+		ResultSet rs = null;
+		try {
+			p = JForumExecutionContext.getConnection()
+				.prepareStatement("SELECT user_id FROM jforum_users WHERE user_email = ?");
+			p.setString(1, "ze@zinho.com");
+			rs = p.executeQuery();
+			if (!rs.next()) {
+				DbUtils.close(rs, p);
+				p = JForumExecutionContext.getConnection()
+					.prepareStatement("INSERT INTO jforum_users (username, user_password, user_email) VALUES (?, ?, ?)");
+				p.setString(1, "zezinho");
+				p.setString(2, "nopass");
+				p.setString(3, "ze@zinho.com");
+				p.executeUpdate();
+				DbUtils.close(p);
+
+				p = JForumExecutionContext.getConnection()
+					.prepareStatement("SELECT user_id FROM jforum_users WHERE user_email = ?");
+				p.setString(1, "ze@zinho.com");
+				rs = p.executeQuery();
+				if (rs.next()) {
+					int userId = rs.getInt(1);
+					DbUtils.close(rs, p);
+					p = JForumExecutionContext.getConnection()
+						.prepareStatement("INSERT INTO jforum_user_groups (group_id, user_id) VALUES (?, ?)");
+					p.setInt(1, 2);
+					p.setInt(2, userId);
+					p.executeUpdate();
+				}
+			}
+		}
+		finally {
+			DbUtils.close(rs, p);
+		}
+
+		p = null;
+		rs = null;
+		try {
+			p = JForumExecutionContext.getConnection()
+				.prepareStatement("SELECT forum_id FROM jforum_mail_integration WHERE forum_email = ?");
+			p.setString(1, "forum_test@jforum.testcase");
+			rs = p.executeQuery();
+			if (!rs.next()) {
+				DbUtils.close(rs, p);
+				p = JForumExecutionContext.getConnection()
+					.prepareStatement("INSERT INTO jforum_mail_integration (forum_id, forum_email, pop_username, pop_password, pop_host, pop_port, pop_ssl) VALUES (?, ?, ?, ?, ?, ?, ?)");
+				p.setInt(1, 1);
+				p.setString(2, "forum_test@jforum.testcase");
+				p.setString(3, "testuser");
+				p.setString(4, "testpass");
+				p.setString(5, "localhost");
+				p.setInt(6, 110);
+				p.setInt(7, 0);
+				p.executeUpdate();
+			}
+		}
+		finally {
+			DbUtils.close(rs, p);
+		}
+		JForumExecutionContext.finish();
 	}
 	
 	private static class MimeMessageMock extends MimeMessage

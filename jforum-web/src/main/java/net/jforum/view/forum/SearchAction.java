@@ -111,7 +111,7 @@ public class SearchAction extends Command
 		this.context.put("fr", new ForumRepository());
 		this.context.put("pageTitle", I18n.getMessage("ForumBase.search"));
 		this.context.put("openModeration", "1".equals(this.request.getParameter("openModeration")));
-		this.context.put("postsPerPage", new Integer(SystemGlobals.getIntValue(ConfigKeys.POSTS_PER_PAGE)));
+		this.context.put("postsPerPage", Integer.valueOf(SystemGlobals.getIntValue(ConfigKeys.POSTS_PER_PAGE)));
 		
 		ViewCommon.contextToPagination(start, searchResult.numberOfHits(), recordsPerPage);
 		TopicsCommon.topicListingBase();

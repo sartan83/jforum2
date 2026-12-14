@@ -147,7 +147,7 @@ public class TopicsCommon
 			long lastPostTime = t.getLastPostDate().getTime();
 			
 			if (topicReadTimeByForum != null) {
-				Long currentForumTime = (Long)topicReadTimeByForum.get(new Integer(t.getForumId()));
+				Long currentForumTime = (Long)topicReadTimeByForum.get(Integer.valueOf(t.getForumId()));
 				isReadByForum = currentForumTime != null && lastPostTime < currentForumTime.longValue();
 			}
 			
@@ -157,7 +157,7 @@ public class TopicsCommon
 				read = true;
 			}
 			else {
-				Integer topicId = new Integer(t.getId());
+				Integer topicId = Integer.valueOf(t.getId());
 				Long currentTopicTime = (Long)topicsReadTime.get(topicId);
 				
 				if (currentTopicTime != null) {
@@ -167,11 +167,11 @@ public class TopicsCommon
 
 			if (t.getTotalReplies() + 1 > postsPerPage) {
 				t.setPaginate(true);
-				t.setTotalPages(new Double(Math.floor(t.getTotalReplies() / postsPerPage)));
+				t.setTotalPages(Double.valueOf(Math.floor(t.getTotalReplies() / postsPerPage)));
 			}
 			else {
 				t.setPaginate(false);
-				t.setTotalPages(new Double(0));
+				t.setTotalPages(Double.valueOf(0));
 			}
 			
 			// Check if this is a hot topic
@@ -192,13 +192,13 @@ public class TopicsCommon
 		SimpleHash context = JForumExecutionContext.getTemplateContext();
 		
 		// Topic Types
-		context.put("TOPIC_ANNOUNCE", new Integer(Topic.TYPE_ANNOUNCE));
-		context.put("TOPIC_STICKY", new Integer(Topic.TYPE_STICKY));
-		context.put("TOPIC_NORMAL", new Integer(Topic.TYPE_NORMAL));
+		context.put("TOPIC_ANNOUNCE", Integer.valueOf(Topic.TYPE_ANNOUNCE));
+		context.put("TOPIC_STICKY", Integer.valueOf(Topic.TYPE_STICKY));
+		context.put("TOPIC_NORMAL", Integer.valueOf(Topic.TYPE_NORMAL));
 	
 		// Topic Status
-		context.put("STATUS_LOCKED", new Integer(Topic.STATUS_LOCKED));
-		context.put("STATUS_UNLOCKED", new Integer(Topic.STATUS_UNLOCKED));
+		context.put("STATUS_LOCKED", Integer.valueOf(Topic.STATUS_LOCKED));
+		context.put("STATUS_UNLOCKED", Integer.valueOf(Topic.STATUS_UNLOCKED));
 		
 		// Moderation
 		PermissionControl pc = SecurityRepository.get(SessionFacade.getUserSession().getUserId());

@@ -82,7 +82,7 @@ public class HottestTopicsAction extends Command
 
 		this.setTemplateName(TemplateKeys.HOTTEST_LIST);
 		
-		this.context.put("postsPerPage", new Integer(postsPerPage));
+		this.context.put("postsPerPage", Integer.valueOf(postsPerPage));
 		this.context.put("topics", this.topics());
 		this.context.put("forums", this.forums);
 		this.context.put("pageTitle", I18n.getMessage("ForumBase.hottestTopics"));
@@ -142,7 +142,7 @@ public class HottestTopicsAction extends Command
 		this.context.put("u", u);
 		this.context.put("pageTitle", I18n.getMessage("ForumListing.userTopics") + " " + u.getUsername());
 		
-		this.context.put("postsPerPage", new Integer(postsPerPage));
+		this.context.put("postsPerPage", Integer.valueOf(postsPerPage));
 		
 		List topics = da.newTopicDAO().selectByUserByLimit(u.getId(),start,topicsPerPage);
 		
@@ -160,7 +160,7 @@ public class HottestTopicsAction extends Command
 				continue;
 			}
 			
-			forums.put(new Integer(t.getForumId()), f);
+			forums.put(Integer.valueOf(t.getForumId()), f);
 		}
 		
 		this.context.put("topics", l);

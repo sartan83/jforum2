@@ -142,7 +142,7 @@ public class GroupAction extends AdminCommand
 				gm.delete(id);
 			}
 			else {
-				errors.add(I18n.getMessage(I18n.CANNOT_DELETE_GROUP, new Object[] { new Integer(id) }));
+				errors.add(I18n.getMessage(I18n.CANNOT_DELETE_GROUP, new Object[] { Integer.valueOf(id) }));
 			}
 		}
 		

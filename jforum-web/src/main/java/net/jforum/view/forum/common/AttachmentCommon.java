@@ -194,8 +194,8 @@ public class AttachmentCommon
 		if (ql != null) {
 			if (ql.exceedsQuota(totalSize)) {
 				throw new AttachmentSizeTooBigException(I18n.getMessage("Attachments.tooBig", 
-					new Integer[] { new Integer(ql.getSizeInBytes() / 1024), 
-						new Integer((int)totalSize / 1024) }));
+					new Integer[] { Integer.valueOf(ql.getSizeInBytes() / 1024), 
+						Integer.valueOf((int)totalSize / 1024) }));
 			}
 		}
 	}

@@ -193,8 +193,8 @@ public class PostAction extends Command
 		topic.setTotalViews(topic.getTotalViews() + 1);
 
 		if (us.getUserId() != anonymousUser) {
-			SessionFacade.getTopicsReadTime().put(new Integer(topic.getId()),
-				new Long(System.currentTimeMillis()));
+			SessionFacade.getTopicsReadTime().put(Integer.valueOf(topic.getId()),
+				Long.valueOf(System.currentTimeMillis()));
 		}
 		
 		boolean karmaEnabled = SecurityRepository.canAccess(SecurityConstants.PERM_KARMA_ENABLED);
@@ -222,8 +222,8 @@ public class PostAction extends Command
 		this.context.put("rank", new RankingRepository());
 		this.context.put("posts", helperList);
 		this.context.put("forum", forum);
-		this.context.put("karmaMin", new Integer(SystemGlobals.getValue(ConfigKeys.KARMA_MIN_POINTS)));
-		this.context.put("karmaMax", new Integer(SystemGlobals.getValue(ConfigKeys.KARMA_MAX_POINTS)));
+		this.context.put("karmaMin", Integer.valueOf(SystemGlobals.getValue(ConfigKeys.KARMA_MIN_POINTS)));
+		this.context.put("karmaMax", Integer.valueOf(SystemGlobals.getValue(ConfigKeys.KARMA_MAX_POINTS)));
 		this.context.put("avatarAllowExternalUrl", SystemGlobals.getBoolValue(ConfigKeys.AVATAR_ALLOW_EXTERNAL_URL));
 		this.context.put("moderationLoggingEnabled", SystemGlobals.getBoolValue(ConfigKeys.MODERATION_LOGGING_ENABLED));
 		this.context.put("needCaptcha", SystemGlobals.getBoolValue(ConfigKeys.CAPTCHA_POSTS));
@@ -352,7 +352,7 @@ public class PostAction extends Command
 		for (Iterator iter = posts.iterator(); iter.hasNext(); ) {
 			Post p = (Post)iter.next();
 
-			if (!topics.containsKey(new Integer(p.getTopicId()))) {
+			if (!topics.containsKey(Integer.valueOf(p.getTopicId()))) {
 				Topic t = TopicRepository.getTopic(new Topic(p.getTopicId()));
 				
 				if (t == null) {
@@ -363,10 +363,10 @@ public class PostAction extends Command
 						SecurityConstants.PERM_ATTACHMENTS_ENABLED, Integer.toString(t.getForumId())));
 				this.context.put("am", new AttachmentCommon(this.request, t.getForumId()));				
 	
-				topics.put(new Integer(t.getId()), t);
+				topics.put(Integer.valueOf(t.getId()), t);
 			}
 			
-			if (!forums.containsKey(new Integer(p.getForumId()))) {
+			if (!forums.containsKey(Integer.valueOf(p.getForumId()))) {
 				Forum f = ForumRepository.getForum(p.getForumId());
 				
 				if (f == null) {
@@ -376,7 +376,7 @@ public class PostAction extends Command
 					continue;
 				}
 				
-				forums.put(new Integer(f.getId()), f);
+				forums.put(Integer.valueOf(f.getId()), f);
 			}
 			
 			PostCommon.preparePostForDisplay(p);
@@ -393,8 +393,8 @@ public class PostAction extends Command
 		this.context.put("forums", forums);
 		this.context.put("u", u);
 		this.context.put("pageTitle", I18n.getMessage("PostShow.userPosts") + " " + u.getUsername());
-		this.context.put("karmaMin", new Integer(SystemGlobals.getValue(ConfigKeys.KARMA_MIN_POINTS)));
-		this.context.put("karmaMax", new Integer(SystemGlobals.getValue(ConfigKeys.KARMA_MAX_POINTS)));
+		this.context.put("karmaMin", Integer.valueOf(SystemGlobals.getValue(ConfigKeys.KARMA_MIN_POINTS)));
+		this.context.put("karmaMax", Integer.valueOf(SystemGlobals.getValue(ConfigKeys.KARMA_MAX_POINTS)));
 		
 		ViewCommon.contextToPagination(start, totalMessages, count);
 	}
@@ -534,7 +534,7 @@ public class PostAction extends Command
 		
 		if (attachmentsEnabled) {
 			QuotaLimit ql = new AttachmentCommon(this.request, forumId).getQuotaLimit(userId);
-			this.context.put("maxAttachmentsSize", new Long(ql != null ? ql.getSizeInBytes() : 1));
+			this.context.put("maxAttachmentsSize", Long.valueOf(ql != null ? ql.getSizeInBytes() : 1));
 			this.context.put("maxAttachments", SystemGlobals.getValue(ConfigKeys.ATTACHMENTS_MAX_POST));
 		}
 		
@@ -632,7 +632,7 @@ public class PostAction extends Command
 			this.context.put("moderationLoggingEnabled", SystemGlobals.getBoolValue(ConfigKeys.MODERATION_LOGGING_ENABLED));
 		
 			QuotaLimit ql = new AttachmentCommon(this.request, p.getForumId()).getQuotaLimit(userId);
-			this.context.put("maxAttachmentsSize", new Long(ql != null ? ql.getSizeInBytes() : 1));
+			this.context.put("maxAttachmentsSize", Long.valueOf(ql != null ? ql.getSizeInBytes() : 1));
 			this.context.put("isEdit", true);
 			this.context.put("maxAttachments", SystemGlobals.getValue(ConfigKeys.ATTACHMENTS_MAX_POST));
 			this.context.put("smilies", SmiliesRepository.getSmilies());
@@ -720,7 +720,7 @@ public class PostAction extends Command
 			SecurityConstants.PERM_ATTACHMENTS_ENABLED, Integer.toString(topic.getForumId())));
 		
 		QuotaLimit ql = new AttachmentCommon(this.request, topic.getForumId()).getQuotaLimit(userId);
-		this.context.put("maxAttachmentsSize", new Long(ql != null ? ql.getSizeInBytes() : 1));
+		this.context.put("maxAttachmentsSize", Long.valueOf(ql != null ? ql.getSizeInBytes() : 1));
 		
 		this.context.put("moderationLoggingEnabled", SystemGlobals.getBoolValue(ConfigKeys.MODERATION_LOGGING_ENABLED));
 		this.context.put("maxAttachments", SystemGlobals.getValue(ConfigKeys.ATTACHMENTS_MAX_POST));
@@ -1188,8 +1188,8 @@ public class PostAction extends Command
 				int anonymousUser = SystemGlobals.getIntValue(ConfigKeys.ANONYMOUS_USER_ID);
 				
 				if (u.getId() != anonymousUser) {
-					SessionFacade.getTopicsReadTime().put(new Integer(t.getId()),
-						new Long(p.getTime().getTime()));
+					SessionFacade.getTopicsReadTime().put(Integer.valueOf(t.getId()),
+						Long.valueOf(p.getTime().getTime()));
 				}
 				
 				if (SystemGlobals.getBoolValue(ConfigKeys.POSTS_CACHE_ENABLED)) {
@@ -1208,7 +1208,7 @@ public class PostAction extends Command
 			}
 			
 			if (delay > 0) {
-				SessionFacade.setAttribute(ConfigKeys.LAST_POST_TIME, new Long(System.currentTimeMillis()));
+				SessionFacade.setAttribute(ConfigKeys.LAST_POST_TIME, Long.valueOf(System.currentTimeMillis()));
 			}
 		}
 		else {

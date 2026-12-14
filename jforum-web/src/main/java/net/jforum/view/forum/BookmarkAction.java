@@ -110,8 +110,8 @@ public class BookmarkAction extends Command
 		this.setTemplateName(TemplateKeys.BOOKMARKS_ADD_FORUM);
 		this.context.put("title", title);
 		this.context.put("description", description);
-		this.context.put("relationType", new Integer(BookmarkType.FORUM));
-		this.context.put("relationId", new Integer(f.getId()));
+		this.context.put("relationType", Integer.valueOf(BookmarkType.FORUM));
+		this.context.put("relationId", Integer.valueOf(f.getId()));
 	}
 	
 	private void addTopic()
@@ -133,8 +133,8 @@ public class BookmarkAction extends Command
 		
 		this.setTemplateName(TemplateKeys.BOOKMARS_ADD_TOPIC);
 		this.context.put("title", title);
-		this.context.put("relationType", new Integer(BookmarkType.TOPIC));
-		this.context.put("relationId", new Integer(t.getId()));
+		this.context.put("relationType", Integer.valueOf(BookmarkType.TOPIC));
+		this.context.put("relationId", Integer.valueOf(t.getId()));
 	}
 	
 	private void addUser()
@@ -156,8 +156,8 @@ public class BookmarkAction extends Command
 		
 		this.setTemplateName(TemplateKeys.BOOKMARKS_ADD_USER);
 		this.context.put("title", title);
-		this.context.put("relationType", new Integer(BookmarkType.USER));
-		this.context.put("relationId", new Integer(u.getId()));
+		this.context.put("relationType", Integer.valueOf(BookmarkType.USER));
+		this.context.put("relationId", Integer.valueOf(u.getId()));
 	}
 	
 	public void insertSave()
@@ -269,12 +269,12 @@ public class BookmarkAction extends Command
 		
 		this.setTemplateName(TemplateKeys.BOOKMARKS_LIST);
 		this.context.put("bookmarks", DataAccessDriver.getInstance().newBookmarkDAO().selectByUser(userId));
-		this.context.put("forumType", new Integer(BookmarkType.FORUM));
-		this.context.put("userType", new Integer(BookmarkType.USER));
-		this.context.put("topicType", new Integer(BookmarkType.TOPIC));
+		this.context.put("forumType", Integer.valueOf(BookmarkType.FORUM));
+		this.context.put("userType", Integer.valueOf(BookmarkType.USER));
+		this.context.put("topicType", Integer.valueOf(BookmarkType.TOPIC));
 		User u=DataAccessDriver.getInstance().newUserDAO().selectById(userId);
 		this.context.put("user", u);
-		this.context.put("loggedUserId", new Integer(SessionFacade.getUserSession().getUserId()));
+		this.context.put("loggedUserId", Integer.valueOf(SessionFacade.getUserSession().getUserId()));
 		this.context.put("pageTitle", I18n.getMessage("Bookmarks.for")+" "+u.getUsername());				
 	}
 	

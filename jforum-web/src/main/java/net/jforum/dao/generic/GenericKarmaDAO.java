@@ -267,7 +267,7 @@ public class GenericKarmaDAO implements net.jforum.dao.KarmaDAO
 
 			rs = p.executeQuery();
 			while (rs.next()) {
-				m.put(new Integer(rs.getInt("post_id")), new Integer(rs.getInt("points")));
+				m.put(Integer.valueOf(rs.getInt("post_id")), Integer.valueOf(rs.getInt("points")));
 			}
 
 			return m;

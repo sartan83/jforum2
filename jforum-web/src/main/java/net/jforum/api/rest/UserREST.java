@@ -87,7 +87,7 @@ public class UserREST extends Command
 			int userId = dao.addNew(user);
 			
 			this.setTemplateName(TemplateKeys.API_USER_INSERT);
-			this.context.put("userId", new Integer(userId));
+			this.context.put("userId", Integer.valueOf(userId));
 		}
 		catch (Exception e) {
 			this.setTemplateName(TemplateKeys.API_ERROR);

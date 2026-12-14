@@ -116,7 +116,7 @@ public class JForumBaseServlet extends HttpServlet
 			Configuration templateCfg = new Configuration();
 			templateCfg.setTemplateUpdateDelay(2);
 			templateCfg.setSetting("number_format", "#");
-			templateCfg.setSharedVariable("startupTime", new Long(new Date().getTime()));
+			templateCfg.setSharedVariable("startupTime", Long.valueOf(new Date().getTime()));
 
 			// Create the default template loader
 			String defaultPath = SystemGlobals.getApplicationPath() + "/templates";

@@ -3,6 +3,7 @@
  */ 
 package net.jforum.summary;
 
+import java.sql.PreparedStatement;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
@@ -10,8 +11,12 @@ import java.util.Iterator;
 import java.util.List;
 
 import junit.framework.TestCase;
+import net.jforum.JForumExecutionContext;
 import net.jforum.TestCaseUtils;
 import net.jforum.entities.Post;
+import net.jforum.util.DbUtils;
+import net.jforum.util.preferences.ConfigKeys;
+import net.jforum.util.preferences.SystemGlobals;
 
 import org.quartz.SchedulerException;
 
@@ -29,6 +34,28 @@ public class SummaryTest extends TestCase {
         super.setUp();
         TestCaseUtils.loadEnvironment();
         TestCaseUtils.initDatabaseImplementation();
+
+        // Ensure at least one user has an email address for recipient queries
+        PreparedStatement p = null;
+        try {
+            p = JForumExecutionContext.getConnection()
+                .prepareStatement("UPDATE jforum_users SET user_email = ? WHERE user_id = 2 AND (user_email IS NULL OR user_email = '')");
+            p.setString(1, "admin@jforum.test");
+            p.executeUpdate();
+        }
+        finally {
+            DbUtils.close(p);
+        }
+
+        // Prevent live SMTP socket connections during unit tests while still exercising template preparation
+        SystemGlobals.setValue(ConfigKeys.MAIL_SMTP_AUTH, "true");
+        SystemGlobals.setValue(ConfigKeys.MAIL_SMTP_USERNAME, "");
+        SystemGlobals.setValue(ConfigKeys.MAIL_SMTP_PASSWORD, "");
+    }
+
+    protected void tearDown() throws Exception {
+        JForumExecutionContext.finish();
+        super.tearDown();
     }
 
     /**

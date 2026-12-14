@@ -29,9 +29,16 @@ public class OnlineUsersTest extends TestCase
 	
 	protected void setUp() throws Exception
 	{
-		new SessionFacade().setCacheEngine(new DefaultCacheEngine());
+		TestCaseUtils.loadEnvironment();
+		DefaultCacheEngine cacheEngine = new DefaultCacheEngine();
+		cacheEngine.init();
+		new SessionFacade().setCacheEngine(cacheEngine);
 		
-        RequestContext requestContext = new WebRequestContext(new FakeHttpRequest());
+        RequestContext requestContext = new WebRequestContext(new FakeHttpRequest() {
+            public String getRequestURI() {
+                return "/jforum.page";
+            }
+        });
         ResponseContext responseContext = new WebResponseContext(new FakeHttpResponse());
 
         ForumContext forumContext = new JForumContext(
@@ -47,6 +54,11 @@ public class OnlineUsersTest extends TestCase
 		JForumExecutionContext.set(ex);
 		
 		SystemGlobals.setValue(ConfigKeys.ANONYMOUS_USER_ID, Integer.toString(ANONYMOUS));
+	}
+
+	protected void tearDown() throws Exception
+	{
+		JForumExecutionContext.finish();
 	}
 	
 	/**
@@ -94,11 +106,11 @@ public class OnlineUsersTest extends TestCase
 		
 		// Logged
 		UserSession us = SessionFacade.getUserSession(sessionId);
+		SessionFacade.remove(sessionId);
+
 		us.setUserId(2);
-		
 		SessionFacade.setAttribute("logged", "1");
 		
-		SessionFacade.remove(sessionId);
 		SessionFacade.add(us);
 		
 		assertEquals(0, SessionFacade.anonymousSize());

@@ -412,9 +412,9 @@ public class InstallAction extends Command
 		logger.info("Going to create tables...");
 		String dbType = this.getFromSession("database");
 
-		if ("postgresql".equals(dbType) || "oracle".equals(dbType)) {
+		if ("postgresql".equals(dbType)) {
 			// This should be in a separate transaction block; otherwise, an empty database will fail.
-			this.dropOracleOrPostgreSQLTables(dbType, conn);
+			this.dropPostgreSQLTables(dbType, conn);
 		}
 		try { 
 			boolean status = true;
@@ -461,7 +461,7 @@ public class InstallAction extends Command
 		}
 	}
 	
-	private void dropOracleOrPostgreSQLTables(String dbName, Connection conn)
+	private void dropPostgreSQLTables(String dbName, Connection conn)
 	{
 		Statement s = null;
 		

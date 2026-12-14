@@ -93,6 +93,7 @@ public abstract class FileUploadBase {
      *
      * @deprecated Use the method on <code>ServletFileUpload</code> instead.
      */
+    @Deprecated
     public static final boolean isMultipartContent(HttpServletRequest req) {
         if (!"post".equals(req.getMethod().toLowerCase())) {
             return false;
@@ -262,6 +263,7 @@ public abstract class FileUploadBase {
      *
      * @deprecated Use the method in <code>ServletFileUpload</code> instead.
      */
+    @Deprecated
     public List /* FileItem */ parseRequest(HttpServletRequest req)
             throws FileUploadException {
         return parseRequest(new ServletRequestContext(req));

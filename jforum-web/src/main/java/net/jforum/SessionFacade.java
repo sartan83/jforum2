@@ -142,14 +142,14 @@ public class SessionFacade implements Cacheable
 		Integer count = (Integer)cache.get(FQN_COUNT, cacheEntryName);
 		
 		if (count == null) {
-			count = new Integer(0);
+			count = Integer.valueOf(0);
 		}
 		
 		if (increment) {
-			count = new Integer(count.intValue() + 1);
+			count = Integer.valueOf(count.intValue() + 1);
 		}
 		else if (count.intValue() > 0) {
-			count = new Integer(count.intValue() - 1);
+			count = Integer.valueOf(count.intValue() - 1);
 		}
 		
 		cache.add(FQN_COUNT, cacheEntryName, count);
@@ -270,8 +270,8 @@ public class SessionFacade implements Cacheable
 	{
 		synchronized (FQN) {
 			cache.add(FQN, new HashMap());
-			cache.add(FQN_COUNT, LOGGED_COUNT, new Integer(0));
-			cache.add(FQN_COUNT, ANONYMOUS_COUNT, new Integer(0));
+			cache.add(FQN_COUNT, LOGGED_COUNT, Integer.valueOf(0));
+			cache.add(FQN_COUNT, ANONYMOUS_COUNT, Integer.valueOf(0));
 			cache.remove(FQN_LOGGED);
 			cache.remove(FQN_USER_ID);
 		}
